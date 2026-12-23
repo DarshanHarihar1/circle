@@ -198,7 +198,9 @@ def kick_participant(
     if room.host_user_id != host_uid:
         raise HTTPException(status_code=403, detail="Only the host can kick participants")
     p = crud.get_participant(db, participant_id)
-    if p and p.is_host:
+    if not p:
+        raise HTTPException(status_code=404, detail="Participant not found")
+    if p.is_host:
         raise HTTPException(status_code=400, detail="Cannot kick the host")
     crud.delete_participant(db, participant_id)
     return {"ok": True}
